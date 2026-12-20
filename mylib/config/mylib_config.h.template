@@ -1,0 +1,75 @@
+/**
+ * @file mylib_config.h.template
+ * @brief Configuration template for mylib library
+ *
+ * INSTRUCTIONS:
+ * 1. Copy this file to your application's config directory:
+ *    cp config/mylib_config.h.template <your_app>/cfg/mylib_config.h
+ *
+ * 2. Add your config directory to include path in CMakeLists.txt:
+ *    target_include_directories(your_app PRIVATE ${CMAKE_SOURCE_DIR}/cfg)
+ *
+ * 3. Customize the settings below according to your application needs
+ *
+ * 4. The library will use these settings at compile time
+ */
+
+#ifndef MYLIB_CONFIG_H
+#define MYLIB_CONFIG_H
+
+/**
+ * @name Behavior
+ * @{
+ */
+
+/**
+ * @def MYLIB_DIV_BY_ZERO_RETURN
+ * @brief Value returned by divide() when the divisor is 0.
+ *
+ * Common options:
+ * - 0: safe default (no crash, predictable behavior)
+ * - -1: error indicator
+ * - INT_MAX or INT_MIN: saturate to boundary values
+ */
+#ifndef MYLIB_DIV_BY_ZERO_RETURN
+#define MYLIB_DIV_BY_ZERO_RETURN 0
+#endif
+
+/** @} */
+
+/**
+ * @name Diagnostics
+ * @{
+ */
+
+/**
+ * @def MYLIB_ENABLE_ASSERTIONS
+ * @brief Enable runtime assertions for parameter validation.
+ *
+ * Useful during development, disable in production for performance.
+ * When enabled:
+ * - checks for NULL pointers
+ * - validates input ranges
+ * - asserts internal state consistency
+ */
+/* #define MYLIB_ENABLE_ASSERTIONS */
+
+/**
+ * @def MYLIB_CHECK_OVERFLOW
+ * @brief Enable integer overflow detection in math operations.
+ *
+ * @warning Adds runtime overhead.
+ */
+/* #define MYLIB_CHECK_OVERFLOW */
+
+/**
+ * @def MYLIB_ENABLE_LOGGING
+ * @brief Enable internal logging for debugging.
+ *
+ * Requires external logging functions to be provided.
+ */
+/* #define MYLIB_ENABLE_LOGGING */
+
+/** @} */
+
+#endif /* MYLIB_CONFIG_H */

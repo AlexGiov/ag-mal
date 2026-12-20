@@ -1,0 +1,64 @@
+# Build artifacts
+build/
+bin/
+lib/
+*.exe
+*.o
+*.a
+*.so
+*.dll
+*.dylib
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.cmake
+!CMakeLists.txt
+!cmake/*.cmake
+!build.cmake
+!coverage.cmake
+!release.cmake
+!rename-library.cmake
+!sync-lib-export.cmake
+!update-cmocka.cmake
+
+# CMake user-specific presets (machine-local overrides, not versioned)
+CMakeUserPresets.json
+
+# Coverage
+*.gcno
+*.gcda
+*.gcov
+coverage/
+coverage.info
+coverage_filtered.info
+coverage_html/
+
+# IDE
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/c_cpp_properties.json
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+*.old
+
+# Personal files
+README_AG.md
