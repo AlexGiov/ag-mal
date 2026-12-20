@@ -133,12 +133,12 @@ unit_test_template/
 └── mylib/
     ├── CMakeLists.txt          # Self-contained: project(), target, install rules
     ├── include/                # Public API headers
-    │   └── mylib.h             # Public interface
+    │   └── ag_mal.h             # Public interface
     ├── src/                    # Library implementation
-    │   ├── mylib.c             # Implementation files
+    │   ├── ag_mal.c             # Implementation files
     │   └── private/            # Private implementation (not installed)
     └── config/                 # Configuration templates
-        └── mylib_config.h.template  # Configuration example
+        └── ag_mal_config.h.template  # Configuration example
 ```
 
 **Why this structure?**
@@ -155,10 +155,10 @@ Tools and tests for library development:
 ```
 unit_test_template/
 ├── cfg/                    # Configuration for this build
-│   └── mylib_config.h      # Actual config used during development/testing
+│   └── ag_mal_config.h      # Actual config used during development/testing
 ├── test/                   # Testing framework
 │   ├── unit/               # Unit test files
-│   │   └── test_mylib.c
+│   │   └── test_ag_mal.c
 │   ├── mocks/              # Mock implementations
 │   ├── fixtures/           # Test fixtures
 │   └── data/               # Test data files
@@ -182,7 +182,7 @@ unit_test_template/
 ├── rename-library.cmake    # Library renaming utility (cross-platform)
 ├── sync-lib-export.cmake   # Creates/aligns the optional lib-export branch (in derived libraries, see GIT_WORKFLOW.md)
 ├── update-cmocka.cmake     # Imports a tagged CMocka release into external/cmocka/
-└── CMakeLists.txt          # Thin orchestrator (add_subdirectory(mylib), tests)
+└── CMakeLists.txt          # Thin orchestrator (add_subdirectory(ag_mal), tests)
 ```
 
 **Development vs Production:**
@@ -197,10 +197,10 @@ unit_test_template/
 
 The template has only `main` (**do not select "Include all branches"** when creating a repository from it: GitHub gives copied branches unrelated histories). The library can be shared with consumer applications in two ways, see [GIT_WORKFLOW.md](GIT_WORKFLOW.md) for the commands:
 
-- **Mature library, consumer with CMake (recommended)**: use a release tag (created by `release.cmake`) with `FetchContent` (`GIT_TAG vX.Y.Z`, `SOURCE_SUBDIR mylib`, CMake >= 3.18) or a `git subtree` of a tag + `add_subdirectory(<prefix>/mylib)`.
+- **Mature library, consumer with CMake (recommended)**: use a release tag (created by `release.cmake`) with `FetchContent` (`GIT_TAG vX.Y.Z`, `SOURCE_SUBDIR ag_mal`, CMake >= 3.18) or a `git subtree` of a tag + `add_subdirectory(<prefix>/ag_mal)`.
 - **Young library, or consumer without CMake**: an optional `lib-export` branch, created **in your library** (not in the template) with `cmake -DPUSH=ON -P sync-lib-export.cmake`. It contains only the history of `mylib/`, so the consumer can pull updates and push its own fixes back with `git subtree`.
 
-Because `mylib/CMakeLists.txt` is self-sufficient, the consuming app can `add_subdirectory(...)` it or configure/build it standalone. Point `MYLIB_CONFIG_DIR` at the app's own `cfg/` **before** adding it, to supply the real `mylib_config.h` (see `mylib/CMakeLists.txt` comments).
+Because `mylib/CMakeLists.txt` is self-sufficient, the consuming app can `add_subdirectory(...)` it or configure/build it standalone. Point `AG_MAL_CONFIG_DIR` at the app's own `cfg/` **before** adding it, to supply the real `ag_mal_config.h` (see `mylib/CMakeLists.txt` comments).
 
 If your library has a `lib-export` that receives hotfixes directly (bypassing `main`), see the bidirectional sync workflow in [GIT_WORKFLOW.md](GIT_WORKFLOW.md).
 
@@ -228,9 +228,9 @@ cmake -DCLEAN=ON -DRUN_TESTS=ON -P build.cmake
 ```
 
 **What the script does (simplified):**
-1. ✅ Changes `project(mylib)` → `project(sensor_driver)` in `CMakeLists.txt` and `mylib/CMakeLists.txt`
-2. ✅ Renames `mylib/include/mylib.h` → `mylib/include/sensor_driver.h`
-3. ✅ Renames source files: `mylib.*` → `sensor_driver.*`
+1. ✅ Changes `project(ag_mal)` → `project(sensor_driver)` in `CMakeLists.txt` and `mylib/CMakeLists.txt`
+2. ✅ Renames `mylib/include/ag_mal.h` → `mylib/include/sensor_driver.h`
+3. ✅ Renames source files: `ag_mal.*` → `sensor_driver.*`
 4. ✅ Updates `#include` statements in C files
 5. ✅ Updates README.md references
 
@@ -255,7 +255,7 @@ If you prefer to do it manually:
 
 ```cmake
 # Change this line in CMakeLists.txt AND mylib/CMakeLists.txt:
-project(mylib VERSION 1.0.0 LANGUAGES C)  
+project(ag_mal VERSION 1.0.0 LANGUAGES C)  
 # to:
 project(your_library_name VERSION 1.0.0 LANGUAGES C)
 
@@ -266,11 +266,11 @@ project(your_library_name VERSION 1.0.0 LANGUAGES C)
 
 ```powershell
 # Rename the header (directly under mylib/include/, no namespace subfolder)
-mv mylib/include/mylib.h mylib/include/your_library_name.h
+mv mylib/include/ag_mal.h mylib/include/your_library_name.h
 
 # Rename source files (if single-module library)
-mv mylib/src/mylib.c mylib/src/your_library_name.c
-mv test/unit/test_mylib.c test/unit/test_your_library_name.c
+mv mylib/src/ag_mal.c mylib/src/your_library_name.c
+mv test/unit/test_ag_mal.c test/unit/test_your_library_name.c
 ```
 
 ### 3. Update #include Statements
@@ -285,7 +285,7 @@ mv test/unit/test_mylib.c test/unit/test_your_library_name.c
 
 ### 4. Update README.md
 
-Replace all references to `mylib` with `your_library_name`.
+Replace all references to `ag_mal` with `your_library_name`.
 
 </details>
 
@@ -315,7 +315,7 @@ The template leverages CMake variables for maximum flexibility:
 
 ```cmake
 # In mylib/CMakeLists.txt - Single source of truth:
-project(mylib VERSION 1.0.0 LANGUAGES C)
+project(ag_mal VERSION 1.0.0 LANGUAGES C)
 
 # Auto-derived variable:
 string(TOUPPER ${PROJECT_NAME} PROJECT_NAME_UPPER)
@@ -330,7 +330,7 @@ install(TARGETS ${PROJECT_NAME} PUBLIC_HEADER DESTINATION include/${PROJECT_NAME
 install(FILES ... DESTINATION cmake/${PROJECT_NAME})
 ```
 
-This means changing `project(mylib)` to `project(your_lib)` automatically updates:
+This means changing `project(ag_mal)` to `project(your_lib)` automatically updates:
 - Library target name
 - All install paths
 - Export configurations  
@@ -347,7 +347,7 @@ git clone <repo-url> my-library-tests
 cd my-library-tests
 
 # Update library name
-# Edit CMakeLists.txt AND mylib/CMakeLists.txt: project(mylib) -> project(your_lib_name)
+# Edit CMakeLists.txt AND mylib/CMakeLists.txt: project(ag_mal) -> project(your_lib_name)
 ```
 
 ### 2. Add Your Library Sources
@@ -359,7 +359,7 @@ mylib/include/your_module.h
 # Add implementation
 mylib/src/your_module.c
 
-# Update mylib/CMakeLists.txt MYLIB_SOURCES variable
+# Update mylib/CMakeLists.txt AG_MAL_SOURCES variable
 ```
 
 ### 3. Write Tests
@@ -457,14 +457,14 @@ cmake --install build
 # Installed structure:
 install/
 ├── include/                # Public headers (flat, not namespaced)
-│   └── mylib.h
+│   └── ag_mal.h
 ├── src/mylib/              # Source files (if INSTALL_SOURCES=ON)
-│   └── mylib.c
+│   └── ag_mal.c
 ├── config/mylib/           # Configuration template
-│   └── mylib_config.h.template
+│   └── ag_mal_config.h.template
 └── lib/cmake/mylib/        # CMake package config
-    ├── mylibTargets.cmake
-    └── mylibConfig.cmake
+    ├── ag_malTargets.cmake
+    └── ag_malConfig.cmake
 ```
 
 ### Configuration Template Usage
@@ -472,18 +472,18 @@ install/
 1. **Copy template to your application:**
 
 ```bash
-cp install/config/mylib/mylib_config.h.template myapp/cfg/mylib_config.h
+cp install/config/mylib/ag_mal_config.h.template myapp/cfg/ag_mal_config.h
 ```
 
 2. **Customize configuration:**
 
 ```c
-// myapp/cfg/mylib_config.h
-#ifndef MYLIB_CONFIG_H
-#define MYLIB_CONFIG_H
+// myapp/cfg/ag_mal_config.h
+#ifndef AG_MAL_CONFIG_H
+#define AG_MAL_CONFIG_H
 
-#define MYLIB_DIV_BY_ZERO_RETURN -1  // Return error code
-#define MYLIB_ENABLE_ASSERTIONS      // Enable debug checks
+#define AG_MAL_DIV_BY_ZERO_RETURN -1  // Return error code
+#define AG_MAL_ENABLE_ASSERTIONS      // Enable debug checks
 
 #endif
 ```
@@ -497,31 +497,31 @@ target_include_directories(myapp PRIVATE
 )
 ```
 
-The library will automatically detect and use `mylib_config.h` if available.
+The library will automatically detect and use `ag_mal_config.h` if available.
 
 ### Use in Embedded Project
 
 **Option 1: Link installed library**
 
 ```cmake
-find_package(mylib REQUIRED)
-target_link_libraries(myapp PRIVATE mylib::mylib)
+find_package(ag_mal REQUIRED)
+target_link_libraries(myapp PRIVATE ag_mal::ag_mal)
 ```
 
 **Option 2: Include sources directly (embedded)**
 
 ```cmake
-add_library(mylib
-    ${VENDOR_DIR}/mylib/src/mylib.c
+add_library(ag_mal
+    ${VENDOR_DIR}/mylib/src/ag_mal.c
 )
 
-target_include_directories(mylib PUBLIC
+target_include_directories(ag_mal PUBLIC
     ${VENDOR_DIR}/mylib/include
     ${CMAKE_SOURCE_DIR}/cfg  # Your config
 )
 ```
 
-Both options resolve `#include "mylib.h"` the same way: the installed `PUBLIC_HEADER` is
+Both options resolve `#include "ag_mal.h"` the same way: the installed `PUBLIC_HEADER` is
 placed flat in `include/` (not namespaced under `include/mylib/`), matching the layout used
 when the library is embedded/subtree'd directly.
 
@@ -582,7 +582,7 @@ git push origin v1.0.0
 
 ```bash
 # Clone specific version into vendor directory
-git clone --branch v1.0.0 <repo-url> vendor/mylib
+git clone --branch v1.0.0 <repo-url> vendor/ag_mal
 ```
 
 ### Library Structure Best Practices
@@ -591,7 +591,7 @@ This template follows professional C library organization, validated against the
 [Pitchfork Layout (PFL)](https://github.com/vector-of-bool/pitchfork) conventions for C/C++
 projects (see `README_LIBRARY_STRUCTURE.md` for the full rationale and sources):
 
-- **Flat public headers** - `mylib/include/` holds headers directly, no extra namespace subfolder in the source tree; the installed header is also kept flat (`include/mylib.h`), so `#include "mylib.h"` is identical whether the library is embedded/subtree'd or installed via `find_package`
+- **Flat public headers** - `mylib/include/` holds headers directly, no extra namespace subfolder in the source tree; the installed header is also kept flat (`include/ag_mal.h`), so `#include "ag_mal.h"` is identical whether the library is embedded/subtree'd or installed via `find_package`
 - **Separate public/private** - Only `mylib/include/` is public API
 - **Template config** - Library provides template, app provides actual config
 - **Optional configuration** - Library works with or without config file
@@ -599,20 +599,20 @@ projects (see `README_LIBRARY_STRUCTURE.md` for the full rationale and sources):
 
 For detailed explanation of library structure patterns, see inline documentation in source files.
 
-## 📝 Example: mylib Library
+## 📝 Example: ag_mal Library
 
-The template includes a simple `mylib` library as an example:
+The template includes a simple `ag_mal` library as an example:
 
 ### Library Code
 
 ```c
-// mylib/include/mylib.h
+// mylib/include/ag_mal.h
 int add(int a, int b);
 int subtract(int a, int b);
 int multiply(int a, int b);
 int divide(int a, int b);
 
-// mylib/src/mylib.c
+// mylib/src/ag_mal.c
 int add(int a, int b) { return a + b; }
 int divide(int a, int b) {
     if (b == 0) return 0;  // Safety check
@@ -623,7 +623,7 @@ int divide(int a, int b) {
 ### Test Code
 
 ```c
-// test/unit/test_mylib.c
+// test/unit/test_ag_mal.c
 static void test_add_positive(void **state) {
     assert_int_equal(add(2, 3), 5);
 }
@@ -645,7 +645,7 @@ static void test_divide_by_zero(void **state) {
 
 1. Set breakpoint in test file or source
 2. Press `F5`
-3. Select "Debug Test: mylib"
+3. Select "Debug Test: ag_mal"
 4. Step through code with GDB
 
 ### Debug Configuration
@@ -762,7 +762,7 @@ jobs:
 
 When using this as a template for your projects:
 
-1. Replace `mylib` with your library name
+1. Replace `ag_mal` with your library name
 2. Update version in `CMakeLists.txt`
 3. Add your source files
 4. Write comprehensive tests

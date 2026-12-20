@@ -18,7 +18,7 @@
 
 cmake_minimum_required(VERSION 3.10)
 
-project(mylib
+project(ag_mal
     VERSION 3.3.1
     DESCRIPTION "Example library with unit testing template"
     LANGUAGES C

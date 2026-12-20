@@ -7,8 +7,8 @@
 # the test/dev infrastructure that lives in the parent repository.
 #
 # To rename this library, change the project name below and rename:
-#   - include/mylib.h -> include/<new_name>.h
-#   - src/mylib.c -> src/<new_name>.c (if using single-module convention)
+#   - include/ag_mal.h -> include/<new_name>.h
+#   - src/ag_mal.c -> src/<new_name>.c (if using single-module convention)
 #
 # All CMake targets, exports, and install paths automatically follow the new
 # project name via ${PROJECT_NAME}.
@@ -16,8 +16,8 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-project(mylib
-    VERSION 3.3.1
+project(ag_mal
+    VERSION 3.2.0
     DESCRIPTION "Example library with unit testing template"
     LANGUAGES C
 )
@@ -48,11 +48,11 @@ set(WARNING_FLAGS
 )
 
 set(${PROJECT_NAME_UPPER}_SOURCES
-    src/mylib.c
+    src/ag_mal.c
 )
 
 set(${PROJECT_NAME_UPPER}_HEADERS
-    include/mylib.h
+    include/ag_mal.h
 )
 
 add_library(${PROJECT_NAME} ${${PROJECT_NAME_UPPER}_SOURCES} ${${PROJECT_NAME_UPPER}_HEADERS})
